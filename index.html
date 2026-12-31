@@ -8,7 +8,7 @@
 <meta property="og:title" content="عندك هدية 💌">
 <meta property="og:description" content="ظرف فيه رسالة لآخر السنة.. افتحه وشوف">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
-<meta name="claude:search" content="كارت تهنئة بالعربي المصري لآخر السنة: اكتب اسمك واسم صاحبك وابعت له ظرف فيه رسالة وألعاب نارية. اسم المرسل وصاحبه بيتسجلوا عند صاحب الصفحة.">
+<meta name="claude:search" content="كارت تهنئة بالعربي المصري لأي مناسبة (سنة جديدة، عيد ميلاد، تخرج، خطوبة): اكتب اسمك واسم صاحبك وابعت له ظرف فيه رسالة وألعاب نارية وصوت، وشوف كام واحد بعتها من بعدك. اسم المرسل وصاحبه بيتسجلوا عند صاحب الصفحة.">
 <style>
 :root{color-scheme:dark;--sky:#1d1a4a;--ink:#2a2350;--paper:#fff6f1;--rose:#ff7d9c;--gold:#ffd27a;--light:#fff6f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -51,23 +51,51 @@ textarea.n{border-radius:16px!important}
 #out{overflow-wrap:anywhere;direction:ltr;font:0.85rem sans-serif;user-select:all}
 small{display:block;opacity:.8}
 #again{margin-top:12px;text-decoration:none}
+.tl{display:flex;gap:10px;overflow-x:auto;margin:16px 0;padding-bottom:6px}
+.tl img{width:120px;height:120px;object-fit:cover;border-radius:10px;flex:none}
+.tl figure{margin:0;flex:none;width:120px}
+.tl figcaption{font-size:.8rem;margin-top:4px;opacity:.9}
+.react{display:flex;justify-content:center;gap:10px;margin:14px 0}
+.react button{font-size:1.6rem;background:none;border:0;cursor:pointer;opacity:.6;padding:4px}
+.react button.on{opacity:1;transform:scale(1.2)}
+#tlbox{margin-top:8px}
+#tlbox .n{font-size:.9rem}
+.tlrow{display:flex;gap:6px;align-items:center}
+.tlrow .n{flex:1;min-width:0}
+.up{position:relative;flex:none;font-size:1.3rem;padding:8px 14px;overflow:hidden}
+.up.done{background:#9ef5b0}
+.up.busy{opacity:.6}
+#stat{display:none}
+#stat.show{display:block}
+#statlist{text-align:right;padding:0 8px}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <main>
 <section id="make" hidden>
-<h1>ابعت هدية لصاحبك 💌</h1>
+<h1>هدية لأغلى الناس 💌</h1>
+<select class="n" id="occ" aria-label="المناسبة"><option value="سنة">آخر السنة</option><option value="ميلاد">عيد ميلاد</option><option value="تخرج">تخرج</option><option value="خطوبة">خطوبة</option></select>
 <input class="n" id="from" placeholder="اسمك" aria-label="اسمك" maxlength="30">
-<select class="n" id="rel" aria-label="صلة القرابة"><option>صاحبي</option><option>صاحب عمري</option><option>والد</option><option>والدة</option><option>أخ</option><option>أخت</option><option>عم</option><option>عمة</option><option>خال</option><option>خالة</option><option>جروب</option><option>أخرى</option></select>
-<input class="n" id="other" placeholder="اكتب الصلة، مثلاً: جدتي" aria-label="صلة تانية" maxlength="30" hidden>
-<input class="n" id="to" placeholder="اسمه أو اسمها أو اسم الجروب" aria-label="اسم المستلم" maxlength="30">
+<select class="n" id="sg" aria-label="المرسل"><option value="ولد">أنا ولد</option><option value="بنت">أنا بنت</option></select>
+<select class="n" id="rel" aria-label="صلة القرابة"><option>صاحبي</option><option>صاحبتي</option><option>صاحب عمري</option><option>صاحبة عمري</option><option>والد</option><option>والدة</option><option>أخ</option><option>أخت</option><option>عم</option><option>عمة</option><option>خال</option><option>خالة</option><option>جروب</option><option>أخرى</option></select>
+<input class="n" id="other" placeholder="اكتب الصلة، مثلاً: جدتي" aria-label="صلة تانية" maxlength="16" hidden>
+<input class="n" id="to" placeholder="اسم المستلم أو الجروب" aria-label="اسم المستلم" maxlength="30">
+<input class="n" type="date" id="capsule" aria-label="تفتح يوم (اختياري)" hidden>
+<button type="button" class="btn" id="tltoggle">➕ ضيف لحظاتكوا (اختياري)</button>
+<div id="tlbox" hidden>
+<div class="tlrow" data-slot="0"><label class="btn up">📷<input type="file" accept="image/*" hidden></label><input class="n" data-cap="0" placeholder="تعليق (اختياري)"></div>
+<div class="tlrow" data-slot="1"><label class="btn up">📷<input type="file" accept="image/*" hidden></label><input class="n" data-cap="1" placeholder="تعليق (اختياري)"></div>
+<div class="tlrow" data-slot="2"><label class="btn up">📷<input type="file" accept="image/*" hidden></label><input class="n" data-cap="2" placeholder="تعليق (اختياري)"></div>
+</div>
 <button class="btn" id="ai">اكتب الرسالة ✨</button>
 <textarea class="n" id="msgtext" rows="6" maxlength="400" aria-label="الرسالة" placeholder="الرسالة هتظهر هنا وتقدر تعدّلها"></textarea>
 <button class="btn" id="share">مشاركة</button>
 <button class="btn" id="copy">نسخ الرابط</button>
 <p id="st" role="status"></p>
 <p id="out"></p>
+<p id="chainmsg" role="status"></p>
+<p id="statlink"></p>
 <small>جميع الحقوق محفوظة ©<br><span dir="ltr">The page owner can see who sends to whom 👀</span></small>
 </section>
 <div id="gift">
@@ -75,8 +103,12 @@ small{display:block;opacity:.8}
 <input type="checkbox" class="t" id="s2">
 <section id="start">
 <h1><span class="name"></span>، عندك هدية</h1>
-<label id="env" for="s1" aria-label="فتح الظرف"><span>💌</span></label>
+<label id="env" for="s1" aria-label="فتح الظرف"><span class="envicon">💌</span></label>
 <p>الظرف مستني ضغطة منك</p>
+</section>
+<section id="locked" hidden>
+<h1><span class="name"></span>، عندك هدية</h1>
+<p id="lockmsg"></p>
 </section>
 <section id="msg">
 <div class="letter">
@@ -87,10 +119,14 @@ small{display:block;opacity:.8}
 <p>يارب السنة الجديدة تجيب لك كل اللي نفسك فيه، ونفضل فيها سوا.</p>
 <p id="sig"></p>
 </div>
+<div id="tlview" hidden></div>
+<div class="react" id="reactbox" hidden>
+<button data-r="🥰">🥰</button><button data-r="😭">😭</button><button data-r="🤩">🤩</button><button data-r="🙏">🙏</button>
+</div>
 <label class="btn" id="yes" for="s2">نبدأ السنة سوا 🤍</label>
 </section>
 <section id="end">
-<h1>كل سنة والفرحة معاك 🎆</h1>
+<h1 id="endtitle">كل سنة والفرحة معاك 🎆</h1>
 <svg class="art" viewBox="0 0 300 260" aria-hidden="true">
 <g class="b"><path d="M85 130q20 50 55 115" fill="none" stroke="#fff6f1" stroke-width="2"/><path d="M85 130C20 90 20 25 58 25q22 0 27 24q5-24 27-24c38 0 38 65-27 105Z" fill="#ff7d9c"/><path d="M48 60q0-18 15-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
 <g class="b"><path d="M215 150q-20 40-75 95" fill="none" stroke="#fff6f1" stroke-width="2"/><path d="M215 150C150 110 150 45 188 45q22 0 27 24q5-24 27-24c38 0 38 65-27 105Z" fill="#ffd27a"/><path d="M178 80q0-18 15-20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
@@ -100,48 +136,111 @@ small{display:block;opacity:.8}
 <a class="btn" id="again" href="?">أدخل السعادة بكتابة رسالة ✍️</a>
 </section>
 </div>
+<section id="stat">
+<h1>متابعة الهدية</h1>
+<p id="statsum"></p>
+<div id="statlist"></div>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 // الصق هنا رابط Google Apps Script (بينتهي بـ /exec)
-const DB='https://script.google.com/macros/s/AKfycbyR-uUn4zfqGOvtL0JCm_yVrYal2lVlCUC_Z5PhrRpja43Dh4s7-Psp84umVMG4uSPK/exec';
+const DB='https://script.google.com/macros/s/AKfycbwYUMNgbkbZGynH2fyViQxJlzkhaYYnRbrJ_lk7YGAox5FpRifrpkBHM_ODBq6r8G-l/exec';
 const q=new URLSearchParams(location.search),to=(q.get('to')||'').slice(0,30),sender=(q.get('from')||'').slice(0,30);
-if(to){document.querySelectorAll('.name').forEach(e=>e.textContent=to);if(sender)$('sig').textContent='من: '+sender}
+const THEMES={'سنة':{emoji:'💌',end:'كل سنة والفرحة معاك 🎆',sky:'#1d1a4a',rose:'#ff7d9c',gold:'#ffd27a'},'ميلاد':{emoji:'🎂',end:'عيد ميلاد سعيد 🎂',sky:'#3a1d4a',rose:'#ff5fa8',gold:'#ffe066'},'تخرج':{emoji:'🎓',end:'مبروك التخرج 🎓',sky:'#0f2a4a',rose:'#4fc3f7',gold:'#ffd27a'},'خطوبة':{emoji:'💍',end:'مبروك الخطوبة 💍',sky:'#3a0f1f',rose:'#ff4d6d',gold:'#ffd700'}};
+function applyTheme(key){const t=THEMES[key]||THEMES['سنة'],d=document.documentElement.style;
+d.setProperty('--sky',t.sky);d.setProperty('--rose',t.rose);d.setProperty('--gold',t.gold);
+document.querySelectorAll('.envicon').forEach(s=>s.textContent=t.emoji);
+const et=$('endtitle');if(et)et.textContent=t.end}
+const occ=q.get('o')||'سنة';applyTheme(occ);
+let chain=q.get('c')||'';
+const genChain=()=>Math.random().toString(36).slice(2,8);
+const CLOUD='t8mp3fda';const PRESET='hadya for lovers';
+const tlUrls={};
+document.querySelectorAll('.tlrow').forEach(row=>{
+const slot=row.dataset.slot,file=row.querySelector('input[type=file]'),label=row.querySelector('.up');
+file.onchange=async()=>{const f=file.files[0];if(!f)return;
+if(!CLOUD||!PRESET){label.textContent='⚠️';$('st').textContent='رفع الصور لسه مش مفعّل';return}
+label.classList.add('busy');label.textContent='⏳';
+try{const fd=new FormData();fd.append('file',f);fd.append('upload_preset',PRESET);
+const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload',{method:'POST',body:fd});
+const j=await r.json();if(!j.secure_url)throw 0;tlUrls[slot]=j.secure_url;label.textContent='✅';label.classList.add('done')}
+catch(e){label.textContent='❌';delete tlUrls[slot]}
+label.classList.remove('busy')}});
+function beep(freq,dur,type,gain){try{const ctx=window.__ac||(window.__ac=new(AudioContext||webkitAudioContext)());
+const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=gain;
+o.connect(g);g.connect(ctx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+dur);o.stop(ctx.currentTime+dur)}catch(e){}}
+const statChain=q.get('stat');
+if(statChain){$('stat').classList.add('show');$('make').hidden=true;$('gift').hidden=true}
+else if(to){document.querySelectorAll('.name').forEach(e=>e.textContent=to);if(sender)$('sig').textContent='من: '+sender}
 else{$('make').hidden=false;$('gift').hidden=true;$('from').value=q.get('me')||''}
+$('tltoggle').onclick=()=>$('tlbox').hidden=!$('tlbox').hidden;
 const FB='كل سنة والخير معاك. وجودك في حياتي نعمة، وربنا يديم المحبة بينا.';
 const relOf=()=>$('rel').value==='أخرى'?$('other').value.trim():$('rel').value;
 $('ai').onclick=async()=>{const rel=relOf();if(!rel){$('st').textContent='اكتب الصلة الأول';return}$('ai').disabled=true;$('st').textContent='بيكتب...';
-let text='';try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'write',rel})});text=(await r.json()).text||''}catch(e){}
+let text='';try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'write',rel:rel+' (المرسل '+$('sg').value+')',occ:$('occ').value})});text=(await r.json()).text||''}catch(e){}
 $('msgtext').value=(text||FB).slice(0,400);$('st').textContent=text?'':'الذكاء الاصطناعي مش متاح دلوقتي، دي رسالة جاهزة';$('ai').disabled=false};
+$('sg').onchange=()=>$('msgtext').value='';
 $('rel').onchange=()=>{$('msgtext').value='';$('other').hidden=$('rel').value!=='أخرى'};
+$('occ').onchange=()=>{$('msgtext').value='';applyTheme($('occ').value);$('capsule').hidden=$('occ').value==='سنة'};
 $('other').oninput=()=>$('msgtext').value='';
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 if(to&&q.get('m')){try{const t=dec(q.get('m')).slice(0,400),L=document.querySelector('.letter'),first=L.firstElementChild,sig=$('sig');
 const body=document.createElement('p');body.style.whiteSpace='pre-line';body.textContent=t;L.replaceChildren(first,body,sig)}catch(e){}}
+if(to){
+const dparam=q.get('d');
+if(dparam){const target=new Date(dparam+'T00:00:00'),now=new Date();
+if(now<target){$('start').hidden=true;$('locked').hidden=false;
+$('lockmsg').textContent='هتتفتح يوم '+target.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' 📅'}}
+const tlparam=q.get('tl');
+if(tlparam){try{const items=JSON.parse(dec(tlparam)).slice(0,3);if(items.length){const box=$('tlview');box.hidden=false;box.className='tl';
+items.forEach(it=>{const fig=document.createElement('figure');const img=document.createElement('img');img.src=it.img;img.alt='';img.loading='lazy';fig.appendChild(img);
+if(it.cap){const c=document.createElement('figcaption');c.textContent=it.cap;fig.appendChild(c)}box.appendChild(fig)})}}catch(e){}}
+$('reactbox').hidden=false;
+$('reactbox').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+$('reactbox').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:'',to:'',how:'رد فعل: '+b.dataset.r,chain:q.get('c')||''})}).catch(()=>{})
+});
+}
 function link(){const f=$('from').value.trim(),t=$('to').value.trim();
 if(!f||!t){$('st').textContent='اكتب اسمك واسم صاحبك الأول';return}
 const m=$('msgtext').value.trim();if(!m){$('st').textContent='اضغط «اكتب الرسالة» الأول';return}
-return{f,t,rel:relOf()||$('rel').value,url:location.origin+location.pathname+'?'+new URLSearchParams({to:t,from:f,m:enc(m)})}}
-function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how:how+' - '+l.rel})}).catch(()=>{})}
-async function copy(l){$('out').textContent=l.url;try{await navigator.clipboard.writeText(l.url);$('st').textContent='الرابط اتنسخ ✅';log(l,'نسخ')}catch(e){$('st').textContent='انسخ الرابط من تحت';log(l,'عرض الرابط')}}
+if(!chain)chain=genChain();
+const params={to:t,from:f,m:enc(m),o:$('occ').value,c:chain};
+const cap=$('capsule').value;if(cap)params.d=cap;
+const tl=[];for(let i=0;i<3;i++){const img=tlUrls[i],capt=document.querySelector(`[data-cap="${i}"]`).value.trim();if(img)tl.push({img,cap:capt})}
+if(tl.length)params.tl=enc(JSON.stringify(tl));
+return{f,t,c:chain,rel:relOf()||$('rel').value,url:location.origin+location.pathname+'?'+new URLSearchParams(params)}}
+function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how:how+' - '+l.rel,chain:l.c})}).catch(()=>{})}
+async function showCount(c){if(!DB||!c)return;try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'count',chain:c})});const n=(await r.json()).count|0;
+if(n>0)$('chainmsg').textContent='🎉 '+n+' بعتوها من بعدك لحد دلوقتي'}catch(e){}}
+function showStatLink(c){if(!c)return;const u=location.origin+location.pathname+'?'+new URLSearchParams({stat:c});$('statlink').innerHTML='<a href="'+u+'" style="color:inherit">تابع ردود فعل اللي بعتلهم 👀</a>'}
+async function copy(l){$('out').textContent=l.url;try{await navigator.clipboard.writeText(l.url);$('st').textContent='الرابط اتنسخ ✅';log(l,'نسخ')}catch(e){$('st').textContent='انسخ الرابط من تحت';log(l,'عرض الرابط')}showCount(l.c);showStatLink(l.c)}
 $('copy').onclick=()=>{const l=link();if(l)copy(l)};
 $('share').onclick=async()=>{const l=link();if(!l)return;if(!navigator.share)return copy(l);
-try{await navigator.share({title:'هدية ليك',text:l.t+'، عندك هدية 💌',url:l.url});log(l,'مشاركة');$('st').textContent='اتبعتت ✅'}catch(e){}};
+try{await navigator.share({title:'هدية ليك',text:l.t+'، عندك هدية 💌',url:l.url});log(l,'مشاركة');$('st').textContent='اتبعتت ✅';showCount(l.c);showStatLink(l.c)}catch(e){}};
 const c=$('c'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let p=[],bg=[],party=false,last=0;
 function size(){c.width=innerWidth;c.height=innerHeight;bg=Array.from({length:45},(_,i)=>({x:Math.random()*c.width,y:Math.random()*c.height,s:i<12?12+Math.random()*12:1+Math.random()*2,h:i<12,o:Math.random()*6}))}
 size();addEventListener('resize',size);
-function boom(a=Math.random()*c.width,b=Math.random()*c.height*.6){const col=['#ffd27a','#ff7d9c','#8fe3ff','#fff'][Math.random()*4|0];for(let i=0;i<60;i++){const t=i/60*6.283,s=1+Math.random()*3;p.push({x:a,y:b,u:Math.cos(t)*s,v:Math.sin(t)*s,l:75,col})}}
+function boom(a=Math.random()*c.width,b=Math.random()*c.height*.6){beep(150+Math.random()*150,.09,'triangle',.06);const col=['#ffd27a','#ff7d9c','#8fe3ff','#fff'][Math.random()*4|0];for(let i=0;i<60;i++){const t=i/60*6.283,s=1+Math.random()*3;p.push({x:a,y:b,u:Math.cos(t)*s,v:Math.sin(t)*s,l:75,col})}}
 function draw(now){x.clearRect(0,0,c.width,c.height);
 for(const q of bg){x.globalAlpha=q.h?.4:.4+.5*Math.abs(Math.sin(now/700+q.o));if(q.h){if(!calm)q.y-=.4;if(q.y<-20)q.y=c.height+20;x.fillStyle='#ff7d9c';x.font=q.s+'px serif';x.fillText('♥',q.x+Math.sin(now/900+q.o)*12,q.y)}else{x.fillStyle='#ffd27a';x.fillRect(q.x,q.y,q.s,q.s)}}
 if(party&&!calm&&now-last>600){boom();last=now}
 p=p.filter(q=>q.l-->0);for(const q of p){q.x+=q.u;q.y+=q.v;q.v+=.04;x.globalAlpha=q.l/75;x.fillStyle=q.col;x.beginPath();x.arc(q.x,q.y,2.5,0,7);x.fill()}
 requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
-$('s1').onchange=()=>{scrollTo(0,0);const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const r=f.call(d);if(r)r.catch(()=>{})}};
+$('s1').onchange=()=>{scrollTo(0,0);beep(520,.12,'sine',.18);setTimeout(()=>beep(780,.15,'sine',.18),120);const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const r=f.call(d);if(r)r.catch(()=>{})}};
 $('s2').onchange=()=>{scrollTo(0,0);party=true;boom()};
-if(to)$('again').href='?'+new URLSearchParams({me:to});
+if(to)$('again').href='?'+new URLSearchParams({me:to,c:chain});
+if(statChain&&DB){
+(async()=>{try{const r1=await fetch(DB,{method:'POST',body:JSON.stringify({action:'count',chain:statChain})});const n=(await r1.json()).count|0;
+$('statsum').textContent=n?('🎉 الهدية اتبعتت '+n+' مرة لحد دلوقتي'):'لسه محدش بعتها تاني';
+const r2=await fetch(DB,{method:'POST',body:JSON.stringify({action:'reactions',chain:statChain})});const list=(await r2.json()).list||[];
+if(list.length)$('statlist').innerHTML='<p>ردود الفعل:</p>'+list.map(r=>'<div style="font-size:1.6rem">'+r+'</div>').join('');
+}catch(e){$('statsum').textContent='مقدرش أجيب البيانات دلوقتي'}})();
+}
 addEventListener('pointerdown',e=>{if(party)boom(e.clientX,e.clientY)});
 </script>
 </body>
