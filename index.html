@@ -72,6 +72,11 @@ small{display:block;opacity:.8}
 .rm[hidden]{display:none}
 .prev{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .letter p:not(:first-child):not(#sig){text-align:right}
+.photo figure{position:relative;width:min(240px,70vw);aspect-ratio:4/5;margin:0 auto 14px;border-radius:8px;overflow:hidden;box-shadow:0 18px 40px #0007}
+.photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.photo figcaption{position:absolute;inset:auto 0 0;padding:18px 8px 6px;font-size:.95rem;color:#fff;background:linear-gradient(transparent,#000a)}
+.hint{font-size:.9rem;opacity:.85;margin:4px 0 8px}
+#capsule[hidden]+#caphelp{display:none}
 </style>
 </head>
 <body>
@@ -86,11 +91,11 @@ small{display:block;opacity:.8}
 <input class="n" id="other" placeholder="اكتب الصلة، مثلاً: جدتي" aria-label="صلة تانية" maxlength="16" hidden>
 <input class="n" id="to" placeholder="اسم المستلم أو الجروب" aria-label="اسم المستلم" maxlength="30">
 <input class="n" type="date" id="capsule" aria-label="تفتح يوم (اختياري)" hidden>
-<button type="button" class="btn" id="tltoggle">➕ ضيف لحظاتكوا (اختياري)</button>
+<p class="hint" id="caphelp">⏳ كبسولة الهدية (اختياري): اختار تاريخ، والمستلم مش هيقدر يفتح الهدية غير لما اليوم ده ييجي. سيبها فاضية لو عايزها تتفتح على طول.</p>
+<button type="button" class="btn" id="tltoggle">➕ ضيف صورة (اختياري)</button>
 <div id="tlbox" hidden>
+<p class="hint" id="sizehint">أقصى حجم للصورة 10 ميجا</p>
 <div class="tlrow" data-slot="0"><label class="btn up"><span class="ic">📷</span><img class="prev" hidden alt=""><input type="file" accept="image/*" hidden></label><button type="button" class="btn rm" aria-label="إلغاء الصورة" hidden>✖</button><input class="n" data-cap="0" placeholder="تعليق (اختياري)"></div>
-<div class="tlrow" data-slot="1"><label class="btn up"><span class="ic">📷</span><img class="prev" hidden alt=""><input type="file" accept="image/*" hidden></label><button type="button" class="btn rm" aria-label="إلغاء الصورة" hidden>✖</button><input class="n" data-cap="1" placeholder="تعليق (اختياري)"></div>
-<div class="tlrow" data-slot="2"><label class="btn up"><span class="ic">📷</span><img class="prev" hidden alt=""><input type="file" accept="image/*" hidden></label><button type="button" class="btn rm" aria-label="إلغاء الصورة" hidden>✖</button><input class="n" data-cap="2" placeholder="تعليق (اختياري)"></div>
 </div>
 <button class="btn" id="ai">اكتب الرسالة ✨</button>
 <textarea class="n" id="msgtext" rows="6" maxlength="400" aria-label="الرسالة" placeholder="الرسالة هتظهر هنا وتقدر تعدّلها"></textarea>
@@ -115,6 +120,7 @@ small{display:block;opacity:.8}
 <p id="lockmsg"></p>
 </section>
 <section id="msg">
+<div id="tlview" hidden></div>
 <div class="letter">
 <p>إلى <span class="name"></span>،</p>
 <p>السنة بتخلص، وقبل ما تعدّي حبيت أقولك إن وجودك فيها فرق معايا.</p>
@@ -123,7 +129,6 @@ small{display:block;opacity:.8}
 <p>يارب السنة الجديدة تجيب لك كل اللي نفسك فيه، ونفضل فيها سوا.</p>
 <p id="sig"></p>
 </div>
-<div id="tlview" hidden></div>
 <div class="react" id="reactbox" hidden>
 <button data-r="🥰">🥰</button><button data-r="😭">😭</button><button data-r="🤩">🤩</button><button data-r="🙏">🙏</button>
 </div>
@@ -173,6 +178,8 @@ const noPv=()=>{pv.hidden=true;pv.removeAttribute('src');ic.style.visibility=''}
 const reset=()=>{job++;uploading.delete(slot);noPv();delete tlUrls[slot];file.value='';ic.textContent='📷';label.classList.remove('busy','done');rm.hidden=true};
 rm.onclick=reset;
 file.onchange=async()=>{const f=file.files[0];if(!f)return;
+if(f.size>10*1024*1024){reset();$('sizehint').textContent='⚠️ الصورة أكبر من 10 ميجا، اختار صورة أصغر';return}
+$('sizehint').textContent='أقصى حجم للصورة 10 ميجا';
 const my=++job;uploading.add(slot);noPv();delete tlUrls[slot];label.classList.remove('done');label.classList.add('busy');ic.textContent='⏳';rm.hidden=false;
 try{const fd=new FormData();fd.append('file',f);fd.append('upload_preset',PRESET);
 const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload',{method:'POST',body:fd});
@@ -210,7 +217,7 @@ if(dparam){const target=new Date(dparam+'T00:00:00'),now=new Date();
 if(now<target){$('start').hidden=true;$('locked').hidden=false;
 $('lockmsg').textContent='هتتفتح يوم '+target.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' 📅'}}
 const tlparam=q.get('tl');
-if(tlparam){try{const items=JSON.parse(dec(tlparam)).slice(0,3);if(items.length){const box=$('tlview');box.hidden=false;box.className='tl';
+if(tlparam){try{const items=JSON.parse(dec(tlparam)).slice(0,1);if(items.length){const box=$('tlview');box.hidden=false;box.className='photo';
 items.forEach(it=>{const fig=document.createElement('figure');const img=document.createElement('img');img.src=it.img;img.alt='';img.loading='lazy';fig.appendChild(img);
 if(it.cap){const c=document.createElement('figcaption');c.textContent=it.cap;fig.appendChild(c)}box.appendChild(fig)})}}catch(e){}}
 $('reactbox').hidden=false;
@@ -226,7 +233,7 @@ const m=$('msgtext').value.trim();if(!m){$('st').textContent='اكتب الرس�
 if(!chain)chain=genChain();
 const params={to:t,from:f,m:enc(m),o:$('occ').value,c:chain};
 const cap=$('capsule').value;if(cap)params.d=cap;
-const tl=[];for(let i=0;i<3;i++){const img=tlUrls[i],capt=document.querySelector(`[data-cap="${i}"]`).value.trim();if(img)tl.push({img,cap:capt})}
+const tl=[];for(let i=0;i<1;i++){const img=tlUrls[i],capt=document.querySelector(`[data-cap="${i}"]`).value.trim();if(img)tl.push({img,cap:capt})}
 if(tl.length)params.tl=enc(JSON.stringify(tl));
 return{f,t,c:chain,rel:relOf()||$('rel').value,url:location.origin+location.pathname+'?'+new URLSearchParams(params)}}
 function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how:how+' - '+l.rel,chain:l.c})}).catch(()=>{})}
