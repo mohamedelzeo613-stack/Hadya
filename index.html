@@ -45,7 +45,8 @@ h1{text-shadow:0 0 18px #ff7d9c99}
 #msg,#end,#s1:checked~#start,#s2:checked~#msg{display:none}
 #s1:checked~#msg,#s2:checked~#end{display:block}
 #s2:checked~#msg{display:none}
-input.n{width:100%;font:inherit;font-size:1.1rem;padding:6px 16px;margin-bottom:12px;border-radius:30px;border:0;background:var(--paper);color:var(--ink);text-align:center}
+textarea.n{border-radius:16px!important}
+.n{width:100%;font:inherit;font-size:1.1rem;padding:6px 16px;margin-bottom:12px;border-radius:30px;border:0;background:var(--paper);color:var(--ink);text-align:center}
 #make .btn{margin:6px 4px}
 #out{overflow-wrap:anywhere;direction:ltr;font:0.85rem sans-serif;user-select:all}
 small{display:block;opacity:.8}
@@ -58,7 +59,11 @@ small{display:block;opacity:.8}
 <section id="make" hidden>
 <h1>ابعت هدية لصاحبك 💌</h1>
 <input class="n" id="from" placeholder="اسمك" aria-label="اسمك" maxlength="30">
-<input class="n" id="to" placeholder="اسم صاحبك أو صاحبتك" aria-label="اسم صاحبك" maxlength="30">
+<select class="n" id="rel" aria-label="صلة القرابة"><option>صاحبي</option><option>صاحب عمري</option><option>والد</option><option>والدة</option><option>أخ</option><option>أخت</option><option>عم</option><option>عمة</option><option>خال</option><option>خالة</option><option>جروب</option><option>أخرى</option></select>
+<input class="n" id="other" placeholder="اكتب الصلة، مثلاً: جدتي" aria-label="صلة تانية" maxlength="30" hidden>
+<input class="n" id="to" placeholder="اسمه أو اسمها أو اسم الجروب" aria-label="اسم المستلم" maxlength="30">
+<button class="btn" id="ai">اكتب الرسالة ✨</button>
+<textarea class="n" id="msgtext" rows="6" maxlength="400" aria-label="الرسالة" placeholder="الرسالة هتظهر هنا وتقدر تعدّلها"></textarea>
 <button class="btn" id="share">مشاركة</button>
 <button class="btn" id="copy">نسخ الرابط</button>
 <p id="st" role="status"></p>
@@ -92,21 +97,33 @@ small{display:block;opacity:.8}
 <path d="M140 245l-18-9v18Zm0 0l18-9v18Z" fill="#8fe3ff"/>
 </svg>
 <p>كل لمسة في السما بصاروخ ✨</p>
-<a class="btn" id="again" href="?">فرّح صاحب تاني</a>
+<a class="btn" id="again" href="?">أدخل السعادة بكتابة رسالة ✍️</a>
 </section>
 </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 // الصق هنا رابط Google Apps Script (بينتهي بـ /exec)
-const DB='https://script.google.com/macros/s/AKfycbxsjR6Kf82KHONb6HAd1-CIyIHtmt7iR-eFJy_1TB-7BSCuHMn6qt-IRJ_Y2k9Wyno/exec';
+const DB='https://script.google.com/macros/s/AKfycbyR-uUn4zfqGOvtL0JCm_yVrYal2lVlCUC_Z5PhrRpja43Dh4s7-Psp84umVMG4uSPK/exec';
 const q=new URLSearchParams(location.search),to=(q.get('to')||'').slice(0,30),sender=(q.get('from')||'').slice(0,30);
 if(to){document.querySelectorAll('.name').forEach(e=>e.textContent=to);if(sender)$('sig').textContent='من: '+sender}
 else{$('make').hidden=false;$('gift').hidden=true;$('from').value=q.get('me')||''}
+const FB='كل سنة والخير معاك. وجودك في حياتي نعمة، وربنا يديم المحبة بينا.';
+const relOf=()=>$('rel').value==='أخرى'?$('other').value.trim():$('rel').value;
+$('ai').onclick=async()=>{const rel=relOf();if(!rel){$('st').textContent='اكتب الصلة الأول';return}$('ai').disabled=true;$('st').textContent='بيكتب...';
+let text='';try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'write',rel})});text=(await r.json()).text||''}catch(e){}
+$('msgtext').value=(text||FB).slice(0,400);$('st').textContent=text?'':'الذكاء الاصطناعي مش متاح دلوقتي، دي رسالة جاهزة';$('ai').disabled=false};
+$('rel').onchange=()=>{$('msgtext').value='';$('other').hidden=$('rel').value!=='أخرى'};
+$('other').oninput=()=>$('msgtext').value='';
+const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+if(to&&q.get('m')){try{const t=dec(q.get('m')).slice(0,400),L=document.querySelector('.letter'),first=L.firstElementChild,sig=$('sig');
+const body=document.createElement('p');body.style.whiteSpace='pre-line';body.textContent=t;L.replaceChildren(first,body,sig)}catch(e){}}
 function link(){const f=$('from').value.trim(),t=$('to').value.trim();
 if(!f||!t){$('st').textContent='اكتب اسمك واسم صاحبك الأول';return}
-return{f,t,url:location.origin+location.pathname+'?'+new URLSearchParams({to:t,from:f})}}
-function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how})}).catch(()=>{})}
+const m=$('msgtext').value.trim();if(!m){$('st').textContent='اضغط «اكتب الرسالة» الأول';return}
+return{f,t,rel:relOf()||$('rel').value,url:location.origin+location.pathname+'?'+new URLSearchParams({to:t,from:f,m:enc(m)})}}
+function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how:how+' - '+l.rel})}).catch(()=>{})}
 async function copy(l){$('out').textContent=l.url;try{await navigator.clipboard.writeText(l.url);$('st').textContent='الرابط اتنسخ ✅';log(l,'نسخ')}catch(e){$('st').textContent='انسخ الرابط من تحت';log(l,'عرض الرابط')}}
 $('copy').onclick=()=>{const l=link();if(l)copy(l)};
 $('share').onclick=async()=>{const l=link();if(!l)return;if(!navigator.share)return copy(l);
