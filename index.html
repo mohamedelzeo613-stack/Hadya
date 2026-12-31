@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>هدية آخر السنة</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="عندك هدية 💌">
+<meta property="og:description" content="ظرف فيه رسالة لآخر السنة.. افتحه وشوف">
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <meta name="claude:search" content="كارت تهنئة بالعربي المصري لآخر السنة: اكتب اسمك واسم صاحبك وابعت له ظرف فيه رسالة وألعاب نارية. اسم المرسل وصاحبه بيتسجلوا عند صاحب الصفحة.">
 <style>
@@ -41,6 +44,7 @@ h1{text-shadow:0 0 18px #ff7d9c99}
 .t{position:absolute;opacity:0;width:1px;height:1px}
 #msg,#end,#s1:checked~#start,#s2:checked~#msg{display:none}
 #s1:checked~#msg,#s2:checked~#end{display:block}
+#s2:checked~#msg{display:none}
 input.n{width:100%;font:inherit;font-size:1.1rem;padding:6px 16px;margin-bottom:12px;border-radius:30px;border:0;background:var(--paper);color:var(--ink);text-align:center}
 #make .btn{margin:6px 4px}
 #out{overflow-wrap:anywhere;direction:ltr;font:0.85rem sans-serif;user-select:all}
@@ -71,7 +75,7 @@ small{display:block;opacity:.8}
 </section>
 <section id="msg">
 <div class="letter">
-<p><span class="name"></span>..</p>
+<p>إلى <span class="name"></span>،</p>
 <p>السنة بتخلص، وقبل ما تعدّي حبيت أقولك إن وجودك فيها فرق معايا.</p>
 <p>شكراً على كل ضحكة، وكل مرة سمعتني ووقفت جنبي.</p>
 <p>ولو حصل بينا أي زعل، فاللي بينا أكبر منه.</p>
@@ -88,14 +92,14 @@ small{display:block;opacity:.8}
 <path d="M140 245l-18-9v18Zm0 0l18-9v18Z" fill="#8fe3ff"/>
 </svg>
 <p>كل لمسة في السما بصاروخ ✨</p>
-<a class="btn" id="again" href="?">ابعت هدية لصاحب تاني</a>
+<a class="btn" id="again" href="?">فرّح صاحب تاني</a>
 </section>
 </div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 // الصق هنا رابط Google Apps Script (بينتهي بـ /exec)
-const DB='https://script.google.com/macros/s/AKfycbwUr_F8wClnnaI8EcqJ_fAAy4f3sqsmYW2-fnxWAXNYZEffHpnn_gwnPnOpQ7Rm0f4L/exec';
+const DB='https://script.google.com/macros/s/AKfycbxsjR6Kf82KHONb6HAd1-CIyIHtmt7iR-eFJy_1TB-7BSCuHMn6qt-IRJ_Y2k9Wyno/exec';
 const q=new URLSearchParams(location.search),to=(q.get('to')||'').slice(0,30),sender=(q.get('from')||'').slice(0,30);
 if(to){document.querySelectorAll('.name').forEach(e=>e.textContent=to);if(sender)$('sig').textContent='من: '+sender}
 else{$('make').hidden=false;$('gift').hidden=true;$('from').value=q.get('me')||''}
