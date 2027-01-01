@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>هدية آخر السنة</title>
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://mohamedelzeo613-stack.github.io/Hadya/">
 <meta property="og:title" content="عندك هدية 💌">
 <meta property="og:description" content="ظرف فيه رسالة لآخر السنة.. افتحه وشوف">
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<meta property="og:image" content="https://mohamedelzeo613-stack.github.io/Hadya/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="كارت تهنئة بالعربي المصري لأي مناسبة (سنة جديدة، عيد ميلاد، تخرج، خطوبة): اكتب اسمك واسم صاحبك وابعت له ظرف فيه رسالة وألعاب نارية وصوت، وشوف كام واحد بعتها من بعدك. اسم المرسل وصاحبه بيتسجلوا عند صاحب الصفحة.">
 <style>
 :root{color-scheme:dark;--sky:#1d1a4a;--ink:#2a2350;--paper:#fff6f1;--rose:#ff7d9c;--gold:#ffd27a;--light:#fff6f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -79,6 +84,11 @@ small{display:block;opacity:.8}
 #capsule[hidden]+#caphelp{display:none}
 .rng{display:block;font-size:.9rem}
 .rng input{display:block;width:min(240px,70vw);margin:0 auto 8px}
+#pad{display:block;width:100%;height:auto;aspect-ratio:2/1;background:var(--paper);border-radius:14px;touch-action:none;cursor:crosshair;margin-bottom:6px}
+main canvas{position:static;pointer-events:auto}
+#sig canvas,#sig img{display:block;width:min(260px,80%);height:auto;margin:0 auto 0 0}
+audio{width:100%;margin:0 0 14px}
+#cardprev{width:100%;border-radius:10px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -106,9 +116,18 @@ small{display:block;opacity:.8}
 </div>
 <button class="btn" id="ai">اكتب الرسالة ✨</button>
 <textarea class="n" id="msgtext" rows="6" maxlength="400" aria-label="الرسالة" placeholder="الرسالة هتظهر هنا وتقدر تعدّلها"></textarea>
+<div id="voicebox">
+<button type="button" class="btn" id="rec">🎙️ سجّل فويس (10 ثواني)</button>
+<audio id="vprev" controls hidden></audio>
+<button type="button" class="btn rm" id="vdel" aria-label="امسح الفويس" hidden>✖</button>
+<p class="hint" id="vst" role="status"></p>
+</div>
+<select class="n" id="sm" aria-label="التوقيع"><option value="a">توقيع تلقائي من اسمك ✒️</option><option value="d">أوقّع بإيدي</option><option value="n">اسمي بس</option></select>
+<div id="padbox" hidden><canvas id="pad" width="600" height="300" aria-label="مساحة التوقيع"></canvas><button type="button" class="btn rm" id="padclear">امسح التوقيع</button></div>
 <button class="btn" id="share">مشاركة</button>
 <button class="btn" id="copy">نسخ الرابط</button>
 <p id="st" role="status"></p>
+<button type="button" class="btn rm" id="wipe">🗑️ امسح المسودة</button>
 <p id="out"></p>
 <p id="chainmsg" role="status"></p>
 <p id="statlink"></p>
@@ -140,6 +159,10 @@ small{display:block;opacity:.8}
 <button data-r="🥰">🥰</button><button data-r="😭">😭</button><button data-r="🤩">🤩</button><button data-r="🙏">🙏</button>
 </div>
 <p id="seen" hidden>📭 الظرف اتفتح قبل كده</p>
+<audio id="vplay" controls preload="none" hidden></audio>
+<button type="button" class="btn" id="dl">⬇️ نزّل الكارت</button>
+<p class="hint" id="dlst" role="status"></p>
+<img id="cardprev" alt="الكارت" hidden>
 <label class="btn" id="yes" for="s2">نبدأ السنة سوا 🤍</label>
 </section>
 <section id="end">
@@ -216,8 +239,12 @@ const s=a.createBufferSource();s.buffer=await bufs[n];s.connect(a.destination);s
 const chime=()=>play('chime');
 let lastPop=-1e9;
 function pop(){const t=performance.now();if(t-lastPop<5000)return;lastPop=t;play('boom')}
+const shortId=new URLSearchParams(location.search).get('s');
 const statChain=q.get('stat');
-if(statChain){$('stat').classList.add('show');$('make').hidden=true;$('gift').hidden=true}
+if(shortId){$('make').hidden=true;$('gift').hidden=true;const w=document.createElement('p');w.textContent='بنفتح الهدية... 💌';document.querySelector('main').prepend(w);
+(async()=>{try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'load',id:shortId})});const g=(await r.json()).g;
+if(!g||!unpack(g))throw 0;location.replace(location.pathname+'?g='+encodeURIComponent(g))}catch(e){w.textContent='الرابط ده مش شغال، أو النت فصل. جرّب تاني.'}})()}
+else if(statChain){$('stat').classList.add('show');$('make').hidden=true;$('gift').hidden=true}
 else if(to){document.querySelectorAll('.name').forEach(e=>e.textContent=to);if(sender)$('sig').textContent='من: '+sender}
 else{$('make').hidden=false;$('gift').hidden=true;$('from').value=q.get('me')||''}
 const KEY='hadya_'+(q.get('c')||'')+'_'+to;
@@ -261,15 +288,29 @@ const params={to:t,from:f,m:enc(m),o:$('occ').value,c:chain};
 const cap=$('capsule').value;if(cap)params.d=cap;
 const tl=[];for(let i=0;i<1;i++){const img=tlUrls[i],capt=document.querySelector(`[data-cap="${i}"]`).value.trim();if(img)tl.push({img,cap:capt,pos:$('posy').value,z:$('zoom').value})}
 if(tl.length)params.tl=enc(JSON.stringify(tl));
+params.sm=$('sm').value;
+if(params.sm==='d'){if(!sigUrl){$('st').textContent='ارسم توقيعك الأول، أو اختار نوع توقيع تاني';return}params.sn=sigUrl}
+if(voiceUrl)params.vc=voiceUrl;
 return{f,t,c:chain,rel:relOf()||$('rel').value,url:location.origin+location.pathname+'?g='+pack(String(new URLSearchParams(params)))}}
 function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how:how+' - '+l.rel,chain:l.c})}).catch(()=>{})}
 async function showCount(c){if(!DB||!c)return;try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'count',chain:c})});const n=(await r.json()).count|0;
 if(n>0)$('chainmsg').textContent='🎉 '+n+' بعتوها من بعدك لحد دلوقتي'}catch(e){}}
 function showStatLink(c){if(!c)return;const u=location.origin+location.pathname+'?'+new URLSearchParams({stat:c});$('statlink').innerHTML='<a href="'+u+'" style="color:inherit">تابع ردود فعل اللي بعتلهم 👀</a>'}
-async function copy(l){$('out').textContent=l.url;try{await navigator.clipboard.writeText(l.url);$('st').textContent='الرابط اتنسخ ✅';log(l,'نسخ')}catch(e){$('st').textContent='انسخ الرابط من تحت';log(l,'عرض الرابط')}showCount(l.c);showStatLink(l.c)}
-$('copy').onclick=()=>{const l=link();if(l)copy(l)};
-$('share').onclick=async()=>{const l=link();if(!l)return;if(!navigator.share)return copy(l);
-try{await navigator.share({title:'هدية ليك',text:l.t+'، '+(THEMES[$('occ').value]||THEMES['سنة']).share,url:l.url});log(l,'مشاركة');$('st').textContent='اتبعتت ✅';showCount(l.c);showStatLink(l.c)}catch(e){}};
+const shorts={};
+async function shorten(l){if(shorts[l.url])return shorts[l.url];
+const g=new URL(l.url).searchParams.get('g');
+try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),8000);
+const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'save',g}),signal:ac.signal});clearTimeout(tm);
+const id=(await r.json()).id;if(/^[a-z0-9]{8}$/.test(id))return shorts[l.url]=location.origin+location.pathname+'?s='+id}catch(e){}
+return l.url}
+function done(l){showCount(l.c);showStatLink(l.c)}
+async function copy(l,url){url=url||await shorten(l);$('out').textContent=url;
+try{await navigator.clipboard.writeText(url);$('st').textContent='الرابط اتنسخ ✅';log(l,'نسخ')}catch(e){$('st').textContent='انسخ الرابط من تحت';log(l,'عرض الرابط')}done(l)}
+$('copy').onclick=async()=>{const l=link();if(!l)return;$('st').textContent='بجهّز الرابط...';await copy(l)};
+$('share').onclick=async()=>{const l=link();if(!l)return;$('st').textContent='بجهّز الرابط...';const url=await shorten(l);
+if(!navigator.share)return copy(l,url);
+try{await navigator.share({title:'هدية ليك',text:l.t+'، '+(THEMES[$('occ').value]||THEMES['سنة']).share,url});log(l,'مشاركة');$('st').textContent='اتبعتت ✅';done(l)}
+catch(e){$('st').textContent=e.name==='AbortError'?'':'الرابط جاهز، دوس مشاركة تاني';if(e.name!=='AbortError')$('out').textContent=url}};
 const c=$('c'),x=c.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let p=[],bg=[],party=false,last=0;
 function size(){c.width=innerWidth;c.height=innerHeight;bg=Array.from({length:45},(_,i)=>({x:Math.random()*c.width,y:Math.random()*c.height,s:i<12?12+Math.random()*12:1+Math.random()*2,h:i<12,o:Math.random()*6}))}
@@ -293,6 +334,115 @@ if(safe.length){const h=document.createElement('p');h.textContent='ردود ال
 }catch(e){$('statsum').textContent='مقدرش أجيب البيانات دلوقتي'}})();
 }
 addEventListener('pointerdown',e=>{if(party)boom(e.clientX,e.clientY)});
+
+// ===== التوقيع والفويس والكارت والمسودة =====
+const cloudOk=u=>typeof u==='string'&&u.startsWith('https://res.cloudinary.com/'+CLOUD+'/');
+let voiceUrl='',sigUrl='';
+async function upload(blob,kind,name){const fd=new FormData();fd.append('file',blob,name);fd.append('upload_preset',PRESET);
+const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/'+kind+'/upload',{method:'POST',body:fd});const j=await r.json();
+if(!j.secure_url)throw new Error(j.error&&j.error.message||'');return j.secure_url}
+
+// توقيع باليد
+const pad=$('pad'),px=pad.getContext('2d');let drawing=false,sigJob=0,sigTimer=0;
+const at=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
+pad.onpointerdown=e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);drawing=true;sigJob++;clearTimeout(sigTimer);sigUrl='';uploading.add('sig');
+px.lineWidth=5;px.lineCap=px.lineJoin='round';px.strokeStyle='#2a2350';const[a,b]=at(e);px.beginPath();px.moveTo(a,b);px.lineTo(a+.1,b);px.stroke()};
+pad.onpointermove=e=>{if(!drawing)return;const[a,b]=at(e);px.lineTo(a,b);px.stroke()};
+pad.onpointerup=pad.onpointercancel=()=>{if(!drawing)return;drawing=false;const my=sigJob;clearTimeout(sigTimer);
+sigTimer=setTimeout(()=>pad.toBlob(async b=>{try{const u=await upload(b,'image','sig.png');if(my!==sigJob)return;sigUrl=u;saveDraft()}catch(e){if(my===sigJob)$('st').textContent='التوقيع ما اترفعش، ارسمه تاني'}if(my===sigJob)uploading.delete('sig')},'image/png'),900)};
+const clearPad=()=>{sigJob++;clearTimeout(sigTimer);uploading.delete('sig');sigUrl='';px.clearRect(0,0,pad.width,pad.height)};
+$('padclear').onclick=()=>{clearPad();saveDraft()};
+const padShow=()=>{$('padbox').hidden=$('sm').value!=='d';if($('sm').value!=='d'){sigJob++;clearTimeout(sigTimer);uploading.delete('sig')}};
+$('sm').onchange=padShow;
+
+// فويس
+let recorder=null,recTick=0,vJob=0;
+const setVoice=u=>{voiceUrl=u;const v=$('vprev');v.hidden=$('vdel').hidden=!u;if(u)v.src=u.replace(/\.\w+$/,'.mp3');else v.removeAttribute('src')};
+$('vdel').onclick=()=>{vJob++;uploading.delete('voice');setVoice('');$('vst').textContent='';saveDraft()};
+$('rec').onclick=async()=>{if(recorder){if(recorder.state==='recording')recorder.stop();return}
+if(!navigator.mediaDevices||!window.MediaRecorder){$('vst').textContent='المتصفح ده مش بيدعم التسجيل، افتح الصفحة في Chrome أو Safari';return}
+let stream;$('rec').disabled=true;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){$('vst').textContent='لازم تسمح باستخدام المايك';$('rec').disabled=false;return}
+$('rec').disabled=false;const parts=[],my=++vJob;recorder=new MediaRecorder(stream);let left=10;uploading.add('voice');setVoice('');
+const end=()=>{clearInterval(recTick);if(recorder&&recorder.state==='recording')recorder.stop()};
+recorder.ondataavailable=e=>parts.push(e.data);
+recorder.onstop=async()=>{clearInterval(recTick);stream.getTracks().forEach(t=>t.stop());const type=recorder.mimeType||'audio/webm';recorder=null;$('rec').textContent='🎙️ سجّل من جديد';$('rec').disabled=true;$('vst').textContent='بيترفع... ⏳';
+try{const u=await upload(new Blob(parts,{type}),'video','voice.'+(type.includes('mp4')?'m4a':'webm'));if(my===vJob){setVoice(u);$('vst').textContent='الفويس جاهز ✅';saveDraft()}}
+catch(e){if(my===vJob)$('vst').textContent='الفويس ما اترفعش: '+(e.message||'اتأكد من النت')}
+uploading.delete('voice');$('rec').disabled=false};
+recorder.start();$('rec').textContent='⏹️ وقّف ('+left+')';$('vst').textContent='بيسجل...';
+recTick=setInterval(()=>{left--;$('rec').textContent='⏹️ وقّف ('+left+')';if(left<=0)end()},1000)};
+
+// المسودة
+const DKEY='hadya_draft',FIELDS=['occ','from','sg','rel','other','to','capsule','msgtext','sm','posy','zoom'];
+const making=!to&&!statChain&&!shortId;
+function saveDraft(){if(!making)return;try{const d={};FIELDS.forEach(i=>d[i]=$(i).value);d.cap=document.querySelector('[data-cap="0"]').value;d.img=tlUrls[0]||'';d.vc=voiceUrl;d.sn=sigUrl;localStorage.setItem(DKEY,JSON.stringify(d))}catch(e){}}
+function showPhoto(u){const row=document.querySelector('.tlrow'),pv=row.querySelector('.prev');tlUrls[0]=u;pv.src=u;pv.hidden=false;row.querySelector('.ic').style.visibility='hidden';row.querySelector('.rm').hidden=false;row.querySelector('.up').classList.add('done');$('cropimg').src=u;$('crop').hidden=false;$('tlbox').hidden=false;redraw()}
+function loadDraft(){let d;try{d=JSON.parse(localStorage.getItem(DKEY))}catch(e){}if(!d)return;
+const me=q.get('me');FIELDS.forEach(i=>{if(typeof d[i]==='string'&&d[i]!=='')$(i).value=d[i]});if(me)$('from').value=me;
+document.querySelector('[data-cap="0"]').value=d.cap||'';applyTheme($('occ').value);$('capsule').hidden=$('occ').value==='سنة';$('other').hidden=$('rel').value!=='أخرى';
+if(cloudOk(d.img))showPhoto(d.img);if(cloudOk(d.vc))setVoice(d.vc);
+if(cloudOk(d.sn)){sigUrl=d.sn;const i=new Image();i.crossOrigin='anonymous';i.onload=()=>px.drawImage(i,0,0,pad.width,pad.height);i.src=d.sn}padShow()}
+if(making){loadDraft();let dt;const later=()=>{clearTimeout(dt);dt=setTimeout(saveDraft,400)};
+['input','change','click'].forEach(ev=>$('make').addEventListener(ev,e=>{if(e.target.id!=='wipe')later()}));
+new MutationObserver(later).observe($('tlbox'),{subtree:true,attributes:true});
+addEventListener('pagehide',saveDraft);
+$('wipe').onclick=()=>{if(!confirm('تمسح كل اللي كتبته؟'))return;clearTimeout(dt);try{localStorage.removeItem(DKEY)}catch(e){}removeEventListener('pagehide',saveDraft);location.reload()}}
+
+// صفحة الهدية
+const mode=q.get('sm'),drawn=cloudOk(q.get('sn'))?q.get('sn'):'';
+const SFONT="'Great Vibes','Aref Ruqaa','Noto Naskh Arabic',cursive";
+// يرسم توقيع من الاسم لحد نسبة k (من 0 لـ 1)
+function autoSig(g,w,h,name,k){let size=h*.55;g.save();g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
+g.font=size+'px '+SFONT;const m=g.measureText(name).width;if(m>w*.8){size*=w*.8/m;g.font=size+'px '+SFONT}
+const tw=g.measureText(name).width,rtl=/[\u0600-\u06FF]/.test(name),a=Math.min(1,k/.75),b=Math.max(0,(k-.75)/.25);
+g.save();g.beginPath();const cw=(tw+h*.3)*a;g.rect(rtl?w/2+tw/2+h*.15-cw:w/2-tw/2-h*.15,0,cw,h);g.clip();
+g.translate(w/2,h*.45);g.rotate(-.07);g.transform(1,0,-.2,1,0,0);g.fillStyle='#1c2a6b';g.fillText(name,0,0);g.restore();
+if(b>0){const x0=w/2+(rtl?1:-1)*tw*.55,x1=w/2-(rtl?1:-1)*tw*.65;g.strokeStyle='#1c2a6b';g.lineWidth=h*.02;g.lineCap='round';g.beginPath();
+for(let i=0;i<=40*b;i++){const t=i/40,x=x0+(x1-x0)*t,y=h*(.82-.16*t*t+.04*Math.sin(t*6));i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.restore()}
+const fontsReady=()=>document.fonts?Promise.race([document.fonts.load('40px "Great Vibes"').then(()=>document.fonts.load('40px "Aref Ruqaa"','ا')),new Promise(r=>setTimeout(r,2500))]).catch(()=>{}):Promise.resolve();
+let animateSig=()=>{};
+if(to){
+const sig=$('sig');
+if(drawn&&mode==='d'){const i=document.createElement('img');i.alt='توقيع المرسل';i.src=drawn;sig.replaceChildren(i)}
+else if(mode==='a'&&sender){const cv=document.createElement('canvas');cv.width=600;cv.height=220;cv.setAttribute('role','img');cv.setAttribute('aria-label',sender);sig.replaceChildren(cv);
+const g=cv.getContext('2d');let ran=false;animateSig=async()=>{if(ran)return;ran=true;await fontsReady();if(calm){autoSig(g,600,220,sender,1);return}
+const t0=performance.now()+900,step=n=>{const k=Math.min(1,Math.max(0,(n-t0)/2600));g.clearRect(0,0,600,220);autoSig(g,600,220,sender,k);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}}
+$('s1').addEventListener('change',animateSig);if($('s1').checked)animateSig();
+const vc=q.get('vc');if(cloudOk(vc)){$('vplay').src=vc.replace(/\.\w+$/,'.mp3');$('vplay').hidden=false}
+}
+
+const loadImg=src=>new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+function wrap(g,text,max){const out=[];for(const par of text.split('\n')){let line='';for(let word of par.split(/\s+/).filter(Boolean)){
+const t=line?line+' '+word:word;if(g.measureText(t).width<=max){line=t;continue}if(line)out.push(line);
+while(g.measureText(word).width>max){let n=word.length-1;while(n>1&&g.measureText(word.slice(0,n)).width>max)n--;out.push(word.slice(0,n));word=word.slice(n)}line=word}out.push(line)}return out}
+async function makeCard(){await fontsReady();
+const ps=[...document.querySelectorAll('.letter p')].filter(p=>p.id!=='sig').map(p=>p.textContent.trim()).join('\n');
+const photo=document.querySelector('#tlview img'),cap=document.querySelector('#tlview figcaption');
+const img=photo?await loadImg(photo.src):null,simg=drawn&&mode==='d'?await loadImg(drawn):null;
+if(photo&&!img)throw new Error('الصورة ما اتحملتش');if(drawn&&mode==='d'&&!simg)throw new Error('التوقيع ما اتحملش');
+const W=1080,F="46px 'Aref Ruqaa','Noto Naskh Arabic',serif",cv=document.createElement('canvas'),g=cv.getContext('2d');
+g.font=F;g.direction='rtl';const lines=wrap(g,ps,W-220),LH=82,PH=img?1000:0;
+const H=Math.max(img?0:1350,(img?PH+130:200)+lines.length*LH+340);cv.width=W;cv.height=H;
+const css=getComputedStyle(document.documentElement),rose=css.getPropertyValue('--rose').trim()||'#ff7d9c';
+g.fillStyle=css.getPropertyValue('--sky').trim()||'#1d1a4a';g.fillRect(0,0,W,H);
+g.fillStyle='#fff6f1';g.beginPath();g.rect(40,40,W-80,H-80);g.fill();
+g.setLineDash([14,10]);g.strokeStyle=rose;g.lineWidth=4;g.strokeRect(62,62,W-124,H-124);g.setLineDash([]);
+let y;
+if(img){const x=90,w=W-180,h=PH,st=photo.style,pos=parseFloat((st.objectPosition.split(' ')[1]||'50'))/100,z=+((st.transform.match(/scale\(([\d.]+)/)||[])[1]||1);
+const sc=Math.max(w/img.width,h/img.height),sw=w/sc,sh=h/sc,sx=(img.width-sw)/2,sy=(img.height-sh)*pos;
+g.drawImage(img,sx+sw*(1-1/z)/2,sy+sh*(1-1/z)*pos,sw/z,sh/z,x,90,w,h);
+if(cap){g.fillStyle='#0008';g.fillRect(x,90+h-80,w,80);g.fillStyle='#fff';g.font="36px 'Aref Ruqaa',serif";g.textAlign='center';g.fillText(cap.textContent,W/2,90+h-28,w-40)}
+y=PH+190}else{const block=lines.length*LH+340;y=Math.max(200,(H-block)/2+120);g.textAlign='center';g.font='90px serif';g.fillText(document.querySelector('.envicon').textContent,W/2,y-20);y+=100}
+g.fillStyle='#2a2350';g.font=F;g.direction='rtl';g.textAlign='center';for(const l of lines){g.fillText(l,W/2,y);y+=LH}
+y+=10;
+if(simg)g.drawImage(simg,110,y,400,200);
+else if(mode==='a'&&sender){const t=document.createElement('canvas');t.width=500;t.height=200;autoSig(t.getContext('2d'),500,200,sender,1);g.drawImage(t,90,y)}
+else if(sender){g.font=F;g.textAlign='left';g.direction='rtl';g.fillText('من: '+sender,120,y+90)}
+return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('')),'image/png'))}
+$('dl').onclick=async()=>{$('dl').disabled=true;$('dlst').textContent='بجهّز الكارت... ⏳';
+try{const u=URL.createObjectURL(await makeCard()),a=document.createElement('a');a.href=u;a.download='card.png';document.body.appendChild(a);a.click();a.remove();
+$('cardprev').src=u;$('cardprev').hidden=false;$('dlst').textContent='لو التنزيل ما بدأش، دوس مطوّل على الصورة واحفظها'}
+catch(e){$('dlst').textContent='ما عرفتش أعمل الكارت: '+(e.message||'جرّب تاني')}$('dl').disabled=false};
 </script>
 </body>
 </html>
