@@ -162,7 +162,7 @@ small{display:block;opacity:.8}
 <script>
 const $=id=>document.getElementById(id);
 // الصق هنا رابط Google Apps Script (بينتهي بـ /exec)
-const DB='https://script.google.com/macros/s/AKfycbwYUMNgbkbZGynH2fyViQxJlzkhaYYnRbrJ_lk7YGAox5FpRifrpkBHM_ODBq6r8G-l/exec';
+const DB='https://script.google.com/macros/s/AKfycbzsG0b5E9aHKQage1mPjsDyojJiA3lfEM7XryGI95F9qN6_2ibTBjrhaaf0BBDXZqeC/exec';
 const q=new URLSearchParams(location.search),to=(q.get('to')||'').slice(0,30),sender=(q.get('from')||'').slice(0,30);
 const THEMES={'سنة':{emoji:'💌',end:'كل سنة والفرحة معاك 🎆',go:'نبدأ السنة سوا 🤍',share:'عندك هدية السنة الجديدة 🎆',sky:'#1d1a4a',rose:'#ff7d9c',gold:'#ffd27a'},'ميلاد':{emoji:'🎂',end:'عيد ميلاد سعيد 🎂',go:'نحتفل سوا 🤍',share:'عندك هدية عيد ميلاد 🎂',sky:'#3a1d4a',rose:'#ff5fa8',gold:'#ffe066'},'تخرج':{emoji:'🎓',end:'مبروك التخرج 🎓',go:'نفرح بتخرجك سوا 🤍',share:'عندك هدية تخرج 🎓',sky:'#0f2a4a',rose:'#4fc3f7',gold:'#ffd27a'},'خطوبة':{emoji:'💍',end:'مبروك الخطوبة 💍',go:'نفرح بخطوبتك سوا 🤍',share:'عندك هدية خطوبة 💍',sky:'#3a0f1f',rose:'#ff4d6d',gold:'#ffd700'}};
 function applyTheme(key){const t=THEMES[key]||THEMES['سنة'],d=document.documentElement.style;
@@ -229,7 +229,7 @@ if(dparam){const target=new Date(dparam+'T00:00:00'),now=new Date();
 if(now<target){$('start').hidden=true;$('locked').hidden=false;
 $('lockmsg').textContent='هتتفتح يوم '+target.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' 📅'}}
 const tlparam=q.get('tl');
-if(tlparam){try{const items=JSON.parse(dec(tlparam)).slice(0,1);if(items.length){const box=$('tlview');box.hidden=false;box.className='photo';
+if(tlparam){try{const items=JSON.parse(dec(tlparam)).filter(it=>it&&String(it.img).startsWith('https://res.cloudinary.com/'+CLOUD+'/')).slice(0,1);if(items.length){const box=$('tlview');box.hidden=false;box.className='photo';
 items.forEach(it=>{const fig=document.createElement('figure');const img=document.createElement('img');img.src=it.img;img.alt='';img.loading='lazy';frame(img,it.pos,it.z);fig.appendChild(img);
 if(it.cap){const c=document.createElement('figcaption');c.textContent=it.cap;fig.appendChild(c)}box.appendChild(fig)})}}catch(e){}}
 $('reactbox').hidden=false;
@@ -274,7 +274,8 @@ if(statChain&&DB){
 (async()=>{try{const r1=await fetch(DB,{method:'POST',body:JSON.stringify({action:'count',chain:statChain})});const n=(await r1.json()).count|0;
 $('statsum').textContent=n?('🎉 الهدية اتبعتت '+n+' مرة لحد دلوقتي'):'لسه محدش بعتها تاني';
 const r2=await fetch(DB,{method:'POST',body:JSON.stringify({action:'reactions',chain:statChain})});const list=(await r2.json()).list||[];
-if(list.length)$('statlist').innerHTML='<p>ردود الفعل:</p>'+list.map(r=>'<div style="font-size:1.6rem">'+r+'</div>').join('');
+const safe=list.filter(r=>['🥰','😭','🤩','🙏'].includes(r));
+if(safe.length){const h=document.createElement('p');h.textContent='ردود الفعل:';$('statlist').replaceChildren(h,...safe.map(r=>{const d=document.createElement('div');d.style.fontSize='1.6rem';d.textContent=r;return d}))}
 }catch(e){$('statsum').textContent='مقدرش أجيب البيانات دلوقتي'}})();
 }
 addEventListener('pointerdown',e=>{if(party)boom(e.clientX,e.clientY)});
