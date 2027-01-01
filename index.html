@@ -132,6 +132,7 @@ audio{width:100%;margin:0 0 14px}
 <p id="chainmsg" role="status"></p>
 <p id="statlink"></p>
 <small>جميع الحقوق محفوظة ©<br><span dir="ltr">The page owner can see who sends to whom 👀</span></small>
+<div class="signature"><div lang="de" dir="ltr" style="font-size:.85rem">Gestaltet von Mohamed Ahmed Gaber Younis</div></div>
 </section>
 <div id="gift">
 <input type="checkbox" class="t" id="s1">
@@ -185,7 +186,7 @@ audio{width:100%;margin:0 0 14px}
 <script>
 const $=id=>document.getElementById(id);
 // الصق هنا رابط Google Apps Script (بينتهي بـ /exec)
-const DB='https://script.google.com/macros/s/AKfycbzx4N7jQxOUtNrun8GdMG1IN9tDmiMwLGSZYvpuKp8no6pxu6wd7K5gDKUVlxhc1wD7/exec';
+const DB='https://script.google.com/macros/s/AKfycbzXT6yDrf4jFDjXNfIQpaKUsya6XqhOD_Qed4XCA81G0OWor-oxHiVo5VLDmn58lj9Z/exec';
 // تشفير بيانات الهدية في الرابط (بيمنع التعديل العادي)
 const sum=a=>a.reduce((h,b)=>Math.imul(h^b,16777619)>>>0,2166136261);
 const mix=(a,seed)=>a.map(b=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return b^(seed>>>24)});
@@ -254,12 +255,13 @@ $('tltoggle').onclick=()=>$('tlbox').hidden=!$('tlbox').hidden;
 const FB='كل سنة والخير معاك. وجودك في حياتي نعمة، وربنا يديم المحبة بينا.';
 const relOf=()=>$('rel').value==='أخرى'?$('other').value.trim():$('rel').value;
 $('ai').onclick=async()=>{const rel=relOf();if(!rel){$('st').textContent='اكتب الصلة الأول';return}$('ai').disabled=true;$('st').textContent='بيكتب...';
-let text='';try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'write',rel:rel+' (المرسل '+$('sg').value+')',occ:$('occ').value})});text=(await r.json()).text||''}catch(e){}
-let m=text||FB;if(m.length>400){m=m.slice(0,400);const k=Math.max(...['.','!','؟'].map(p=>m.lastIndexOf(p)));if(k>0)m=m.slice(0,k+1)}$('msgtext').value=m;$('st').textContent=text?'':'الذكاء الاصطناعي مش متاح دلوقتي، دي رسالة جاهزة';$('ai').disabled=false};
+let text='';try{const r=await fetch(DB,{method:'POST',body:JSON.stringify({action:'write',rel:rel==='جروب'?'جروب: '+$('to').value.trim():rel+' (المرسل '+$('sg').value+')',occ:$('occ').value})});text=(await r.json()).text||''}catch(e){}
+let m=text||(rel==='جروب'?'كل سنة وانتوا طيبين. وجودكم في حياتي نعمة، وربنا يديم المحبة بينا.':FB);if(m.length>400){m=m.slice(0,400);const k=Math.max(...['.','!','؟'].map(p=>m.lastIndexOf(p)));if(k>0)m=m.slice(0,k+1)}$('msgtext').value=m;$('st').textContent=text?'':'الذكاء الاصطناعي مش متاح دلوقتي، دي رسالة جاهزة';$('ai').disabled=false};
 $('sg').onchange=()=>$('msgtext').value='';
 $('rel').onchange=()=>{$('msgtext').value='';$('other').hidden=$('rel').value!=='أخرى'};
 $('occ').onchange=()=>{$('msgtext').value='';applyTheme($('occ').value);$('capsule').hidden=$('occ').value==='سنة'};
 $('other').oninput=()=>$('msgtext').value='';
+$('to').addEventListener('change',()=>{if($('rel').value==='جروب')$('msgtext').value=''});
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
 if(to&&q.get('m')){try{const t=dec(q.get('m')).slice(0,400),L=document.querySelector('.letter'),first=L.firstElementChild,sig=$('sig');
@@ -443,6 +445,56 @@ $('dl').onclick=async()=>{$('dl').disabled=true;$('dlst').textContent='بجهّ�
 try{const u=URL.createObjectURL(await makeCard()),a=document.createElement('a');a.href=u;a.download='card.png';document.body.appendChild(a);a.click();a.remove();
 $('cardprev').src=u;$('cardprev').hidden=false;$('dlst').textContent='لو التنزيل ما بدأش، دوس مطوّل على الصورة واحفظها'}
 catch(e){$('dlst').textContent='ما عرفتش أعمل الكارت: '+(e.message||'جرّب تاني')}$('dl').disabled=false};
+</script>
+<style>
+.fest{position:fixed;pointer-events:none;z-index:999;line-height:1.2}
+.flake{top:-40px;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.santa{top:4px;left:0;font-size:38px;white-space:nowrap;direction:ltr;animation:fly 12s linear infinite}
+@keyframes fly{from{transform:translateX(100vw)}to{transform:translateX(-300px)}}
+.santa svg{display:block;overflow:visible;max-width:80vw;height:auto}
+.whip{transform-origin:218px 45px;animation:crack 1.2s ease-in infinite}
+@keyframes crack{0%,100%{transform:rotate(25deg)}55%{transform:rotate(25deg)}75%{transform:rotate(-14deg)}}
+.snap{opacity:0;animation:snap 1.2s infinite}
+@keyframes snap{0%,70%,92%,100%{opacity:0}75%,88%{opacity:1}}
+.leg{animation:run .4s ease-in-out infinite alternate}
+@keyframes run{to{transform:translateY(-3px)}}
+.corner{bottom:8px;font-size:34px}
+.signature{position:fixed;bottom:0;padding:6px 0;background:#1d1a4a;left:0;right:0;pointer-events:none;z-index:998;color:var(--gold);font-size:1rem;text-shadow:0 0 8px #000}
+body{padding-top:100px;padding-bottom:88px}
+[hidden]{display:none!important}
+</style>
+<div id="festive"><div class="fest santa"><svg viewBox="0 0 280 100" width="270"><path d="M50 56Q130 72 205 58" stroke="#e8c48a" stroke-width="2" fill="none"/><g transform="translate(0,0)"><ellipse cx="38" cy="58" rx="20" ry="11" fill="#a8683a"/><path d="M26 55L16 36" stroke="#a8683a" stroke-width="9"/><ellipse cx="13" cy="34" rx="11" ry="7" fill="#a8683a"/><circle cx="3" cy="35" r="3.5" fill="#e33"/><circle cx="12" cy="31" r="1.6" fill="#222"/><path d="M17 28L20 12M19 20L28 15M18 25L9 16" stroke="#e8c48a" stroke-width="2.5" fill="none"/><path class="leg" d="M26 65L18 82M50 65L60 80" stroke="#7a4a28" stroke-width="4"/></g><g transform="translate(65,0)"><ellipse cx="38" cy="58" rx="20" ry="11" fill="#a8683a"/><path d="M26 55L16 36" stroke="#a8683a" stroke-width="9"/><ellipse cx="13" cy="34" rx="11" ry="7" fill="#a8683a"/><circle cx="3" cy="35" r="3.5" fill="#e33"/><circle cx="12" cy="31" r="1.6" fill="#222"/><path d="M17 28L20 12M19 20L28 15M18 25L9 16" stroke="#e8c48a" stroke-width="2.5" fill="none"/><path class="leg" d="M26 65L18 82M50 65L60 80" stroke="#7a4a28" stroke-width="4"/></g><path d="M240 52V28h22q8 8 4 28z" fill="#8a5a2b"/><path d="M195 55Q200 82 225 80H262Q274 76 272 45Q262 62 245 56Z" fill="#c8202f"/><path d="M188 78Q184 92 205 91H268Q280 90 276 80M215 80V91M255 80V91" stroke="#ffd27a" stroke-width="4" fill="none"/><path d="M210 58Q212 32 228 32Q244 36 242 58Z" fill="#d62b3a"/><circle cx="224" cy="25" r="10" fill="#ffd2b0"/><path d="M213 27Q214 47 225 45Q238 40 234 27Q224 35 213 27Z" fill="#fff"/><path d="M213 19Q224 0 242 16L246 24L234 18Z" fill="#d62b3a"/><path d="M213 19H235" stroke="#fff" stroke-width="5"/><circle cx="247" cy="25" r="4" fill="#fff"/><circle cx="219" cy="23" r="1.6" fill="#222"/><g class="whip"><path d="M218 45L197 26" stroke="#d62b3a" stroke-width="7"/><circle cx="197" cy="26" r="4" fill="#2a7a3a"/><path d="M197 26Q170 -4 135 14T85 30" stroke="#ffe7b0" stroke-width="2" fill="none"/><text x="70" y="36" class="snap" font-size="18">💥</text></g></svg></div><div class="fest corner" style="left:8px">🎄</div><div class="fest corner" style="right:8px">⛄</div></div>
+
+<script>
+(function(){
+const box=document.getElementById('festive'),sel=document.getElementById('occ'),icons=['❄️','❄️','❄️','✨','🎁'];
+for(let i=0;i<22;i++){const f=document.createElement('div');f.className='fest flake';f.textContent=icons[i%5];f.style.left=Math.random()*100+'vw';f.style.fontSize=10+Math.random()*12+'px';f.style.animationDuration=7+Math.random()*8+'s';f.style.animationDelay=-Math.random()*15+'s';box.appendChild(f)}
+const check=()=>box.hidden=sel.value!=='سنة';setInterval(check,500);sel.addEventListener('change',check);check();
+})();
+</script>
+<button type="button" id="bells" style="position:fixed;left:8px;bottom:96px;z-index:1000;border:0;border-radius:30px;padding:6px 14px;background:var(--gold);color:#1d1a4a;font:700 1rem 'Aref Ruqaa',serif">🔔 صوت العيد</button>
+<script>
+(function(){
+const btn=document.getElementById('bells'),sel=document.getElementById('occ');let ctx,timer,on=false,run=0;
+const mp3=new Audio();mp3.loop=true;mp3.preload='none';mp3.src='jingle.mp3';
+const E=659,G=784,C=523,D=587,F=698;
+const song=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2]];
+function tone(f,t,len,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+len)}
+function play(){let t=ctx.currentTime+.05;for(const [f,b] of song){tone(f,t,b*.28+.15,.18);tone(f*2,t,.25,.05);for(let k=0;k<b;k++)[3150,4200,5300].forEach(h=>tone(h+Math.random()*60,t+k*.28,.09,.025));t+=b*.28}timer=setTimeout(play,(t-ctx.currentTime+.6)*1000)}
+function stop(){on=false;run++;mp3.pause();mp3.currentTime=0;clearTimeout(timer);if(ctx)ctx.close();ctx=null;btn.textContent='🔔 صوت العيد'}
+btn.onclick=()=>{if(on)return stop();on=true;const my=++run;ctx=new (window.AudioContext||window.webkitAudioContext)();btn.textContent='🔇 إيقاف';
+mp3.play().then(()=>{if(my===run&&ctx){ctx.close();ctx=null}}).catch(()=>{if(my===run)play()})};
+const sync=()=>{const off=sel.value!=='سنة';btn.hidden=off;if(off&&on)stop()};setInterval(sync,500);sel.addEventListener('change',sync);sync();
+const $$=id=>document.getElementById(id),off=()=>{if(on)stop()};
+function first(e){if($$('make').hidden||sel.value!=='سنة')return;document.removeEventListener('click',first,true);
+if(!e.target.closest('#bells,#share,#copy,#rec')){btn.click();const my=run;setTimeout(()=>{if(on&&run===my)stop()},8000)}}
+document.addEventListener('click',first,true);
+['share','copy','rec'].forEach(i=>$$(i).addEventListener('click',off));
+$$('s1').addEventListener('change',off);
+document.addEventListener('play',off,true);
+
+})();
 </script>
 </body>
 </html>
