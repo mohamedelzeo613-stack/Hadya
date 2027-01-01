@@ -77,6 +77,8 @@ small{display:block;opacity:.8}
 .photo figcaption{position:absolute;inset:auto 0 0;padding:18px 8px 6px;font-size:.95rem;color:#fff;background:linear-gradient(transparent,#000a)}
 .hint{font-size:.9rem;opacity:.85;margin:4px 0 8px}
 #capsule[hidden]+#caphelp{display:none}
+.rng{display:block;font-size:.9rem}
+.rng input{display:block;width:min(240px,70vw);margin:0 auto 8px}
 </style>
 </head>
 <body>
@@ -96,6 +98,11 @@ small{display:block;opacity:.8}
 <div id="tlbox" hidden>
 <p class="hint" id="sizehint">أقصى حجم للصورة 10 ميجا</p>
 <div class="tlrow" data-slot="0"><label class="btn up"><span class="ic">📷</span><img class="prev" hidden alt=""><input type="file" accept="image/*" hidden></label><button type="button" class="btn rm" aria-label="إلغاء الصورة" hidden>✖</button><input class="n" data-cap="0" placeholder="تعليق (اختياري)"></div>
+<div id="crop" class="photo" hidden>
+<figure><img id="cropimg" alt="معاينة الصورة"></figure>
+<label class="rng">حرّك الصورة لفوق وتحت<input type="range" id="posy" min="0" max="100" value="50"></label>
+<label class="rng">تكبير<input type="range" id="zoom" min="1" max="2" step="0.05" value="1"></label>
+</div>
 </div>
 <button class="btn" id="ai">اكتب الرسالة ✨</button>
 <textarea class="n" id="msgtext" rows="6" maxlength="400" aria-label="الرسالة" placeholder="الرسالة هتظهر هنا وتقدر تعدّلها"></textarea>
@@ -170,11 +177,16 @@ const genChain=()=>Math.random().toString(36).slice(2,8);
 const CLOUD='t8mp3fda';const PRESET='hadya_for_lovers';
 const tlUrls={};
 const uploading=new Set();
+function frame(img,pos,z){const y=Number.isFinite(+pos)&&pos!==undefined?Math.min(100,Math.max(0,+pos)):50,k=Math.min(2,Math.max(1,+z||1));
+img.style.objectPosition=img.style.transformOrigin='center '+y+'%';img.style.transform='scale('+k+')'}
+const redraw=()=>frame($('cropimg'),$('posy').value,$('zoom').value);
+$('posy').oninput=$('zoom').oninput=redraw;
+const noCrop=()=>{$('crop').hidden=true;$('cropimg').removeAttribute('src');$('posy').value=50;$('zoom').value=1};
 document.querySelectorAll('.tlrow').forEach(row=>{
 const slot=row.dataset.slot,file=row.querySelector('input[type=file]'),label=row.querySelector('.up'),ic=label.querySelector('.ic'),rm=row.querySelector('.rm');
 let job=0;
 const pv=label.querySelector('.prev');
-const noPv=()=>{pv.hidden=true;pv.removeAttribute('src');ic.style.visibility=''};
+const noPv=()=>{noCrop();pv.hidden=true;pv.removeAttribute('src');ic.style.visibility=''};
 const reset=()=>{job++;uploading.delete(slot);noPv();delete tlUrls[slot];file.value='';ic.textContent='📷';label.classList.remove('busy','done');rm.hidden=true};
 rm.onclick=reset;
 file.onchange=async()=>{const f=file.files[0];if(!f)return;
@@ -184,7 +196,7 @@ const my=++job;uploading.add(slot);noPv();delete tlUrls[slot];label.classList.re
 try{const fd=new FormData();fd.append('file',f);fd.append('upload_preset',PRESET);
 const r=await fetch('https://api.cloudinary.com/v1_1/'+CLOUD+'/image/upload',{method:'POST',body:fd});
 const j=await r.json();if(!j.secure_url)throw new Error(j.error&&j.error.message||'');if(my!==job)return;
-tlUrls[slot]=j.secure_url;pv.src=j.secure_url;pv.hidden=false;ic.style.visibility='hidden';label.classList.add('done')}
+tlUrls[slot]=j.secure_url;pv.src=j.secure_url;pv.hidden=false;ic.style.visibility='hidden';$('cropimg').src=j.secure_url;$('crop').hidden=false;redraw();label.classList.add('done')}
 catch(e){if(my!==job)return;ic.textContent='❌';$('st').textContent='الصورة ما اترفعتش: '+(e.message||'اتأكد من النت')}
 uploading.delete(slot);label.classList.remove('busy');file.value=''}});
 function beep(freq,dur,type,gain){try{const ctx=window.__ac||(window.__ac=new(AudioContext||webkitAudioContext)());
@@ -218,7 +230,7 @@ if(now<target){$('start').hidden=true;$('locked').hidden=false;
 $('lockmsg').textContent='هتتفتح يوم '+target.toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})+' 📅'}}
 const tlparam=q.get('tl');
 if(tlparam){try{const items=JSON.parse(dec(tlparam)).slice(0,1);if(items.length){const box=$('tlview');box.hidden=false;box.className='photo';
-items.forEach(it=>{const fig=document.createElement('figure');const img=document.createElement('img');img.src=it.img;img.alt='';img.loading='lazy';fig.appendChild(img);
+items.forEach(it=>{const fig=document.createElement('figure');const img=document.createElement('img');img.src=it.img;img.alt='';img.loading='lazy';frame(img,it.pos,it.z);fig.appendChild(img);
 if(it.cap){const c=document.createElement('figcaption');c.textContent=it.cap;fig.appendChild(c)}box.appendChild(fig)})}}catch(e){}}
 $('reactbox').hidden=false;
 $('reactbox').querySelectorAll('button').forEach(b=>b.onclick=()=>{
@@ -233,7 +245,7 @@ const m=$('msgtext').value.trim();if(!m){$('st').textContent='اكتب الرس�
 if(!chain)chain=genChain();
 const params={to:t,from:f,m:enc(m),o:$('occ').value,c:chain};
 const cap=$('capsule').value;if(cap)params.d=cap;
-const tl=[];for(let i=0;i<1;i++){const img=tlUrls[i],capt=document.querySelector(`[data-cap="${i}"]`).value.trim();if(img)tl.push({img,cap:capt})}
+const tl=[];for(let i=0;i<1;i++){const img=tlUrls[i],capt=document.querySelector(`[data-cap="${i}"]`).value.trim();if(img)tl.push({img,cap:capt,pos:$('posy').value,z:$('zoom').value})}
 if(tl.length)params.tl=enc(JSON.stringify(tl));
 return{f,t,c:chain,rel:relOf()||$('rel').value,url:location.origin+location.pathname+'?'+new URLSearchParams(params)}}
 function log(l,how){if(DB)fetch(DB,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({from:l.f,to:l.t,how:how+' - '+l.rel,chain:l.c})}).catch(()=>{})}
