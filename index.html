@@ -473,27 +473,22 @@ for(let i=0;i<22;i++){const f=document.createElement('div');f.className='fest fl
 const check=()=>box.hidden=sel.value!=='سنة';setInterval(check,500);sel.addEventListener('change',check);check();
 })();
 </script>
-<button type="button" id="bells" style="position:fixed;left:8px;bottom:96px;z-index:1000;border:0;border-radius:30px;padding:6px 14px;background:var(--gold);color:#1d1a4a;font:700 1rem 'Aref Ruqaa',serif">🔔 صوت العيد</button>
 <script>
 (function(){
-const btn=document.getElementById('bells'),sel=document.getElementById('occ');let ctx,timer,on=false,run=0;
-const mp3=new Audio();mp3.loop=true;mp3.preload='none';mp3.src='jingle.mp3';
-const E=659,G=784,C=523,D=587,F=698;
-const song=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2]];
-function tone(f,t,len,vol){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+len)}
-function play(){let t=ctx.currentTime+.05;for(const [f,b] of song){tone(f,t,b*.28+.15,.18);tone(f*2,t,.25,.05);for(let k=0;k<b;k++)[3150,4200,5300].forEach(h=>tone(h+Math.random()*60,t+k*.28,.09,.025));t+=b*.28}timer=setTimeout(play,(t-ctx.currentTime+.6)*1000)}
-function stop(){on=false;run++;mp3.pause();mp3.currentTime=0;clearTimeout(timer);if(ctx)ctx.close();ctx=null;btn.textContent='🔔 صوت العيد'}
-btn.onclick=()=>{if(on)return stop();on=true;const my=++run;ctx=new (window.AudioContext||window.webkitAudioContext)();btn.textContent='🔇 إيقاف';
-mp3.play().then(()=>{if(my===run&&ctx){ctx.close();ctx=null}}).catch(()=>{if(my===run)play()})};
-const sync=()=>{const off=sel.value!=='سنة';btn.hidden=off;if(off&&on)stop()};setInterval(sync,500);sel.addEventListener('change',sync);sync();
-const $$=id=>document.getElementById(id),off=()=>{if(on)stop()};
-function first(e){if($$('make').hidden||sel.value!=='سنة')return;document.removeEventListener('click',first,true);
-if(!e.target.closest('#bells,#share,#copy,#rec')){btn.click();const my=run;setTimeout(()=>{if(on&&run===my)stop()},8000)}}
-document.addEventListener('click',first,true);
+const $$=id=>document.getElementById(id),sel=$$('occ');
+const mp3=new Audio('jingle.mp3');mp3.loop=true;
+let done=false;
+const wanted=()=>!done&&!$$('make').hidden&&sel.value==='سنة';
+const sync=()=>{if(!wanted())mp3.pause();else if(mp3.paused)mp3.play().catch(()=>{})};
+const off=()=>{done=true;mp3.pause()};
+['click','touchend','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(!e.target.closest('#share,#copy,#rec'))sync()},true));
 ['share','copy','rec'].forEach(i=>$$(i).addEventListener('click',off));
 $$('s1').addEventListener('change',off);
 document.addEventListener('play',off,true);
-
+document.addEventListener('visibilitychange',()=>{if(document.hidden)mp3.pause();else sync()});
+sel.addEventListener('change',sync);
+setInterval(()=>{if(!wanted())mp3.pause()},500);
+sync();
 })();
 </script>
 </body>
